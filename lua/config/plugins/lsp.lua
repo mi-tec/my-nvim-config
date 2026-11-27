@@ -17,29 +17,24 @@ return {
 		config = function()
 			local lspconfig = require("lspconfig")
 			local capabilities = require("blink.cmp").get_lsp_capabilities()
+			capabilities.textDocument.completion.completionItem.snippetSupport = true
 
-			lspconfig.lua_ls.setup({
-				capabilites = capabilities
-			})
-			lspconfig.ts_ls.setup({
-				capabilites = capabilities
+			vim.lsp.config('lua_ls', {
+				capabilities = capabilities
 			})
 
-			lspconfig.tailwindcss.setup({
-				capabilites = capabilities
+			vim.lsp.config('ts_ls', {
+				capabilities = capabilities
 			})
 
-			lspconfig.rust_analyzer.setup {
+			vim.lsp.config('rust_analyzer', {
 				settings = {
-					['rust-analyzer'] = {
-						diagnostics = {
-							enable = false,
-						}
-					}
-				}
-			}
+					['rust_analyzer'] = {}
+				},
+				capabilities = capabilities
+			})
 
-			lspconfig.gopls.setup({
+			vim.lsp.config('gopls', {
 				settings = {
 					gopls = {
 						analyses = {
@@ -49,7 +44,31 @@ return {
 						gofumpt = true,
 					},
 				},
+				capabilities = capabilities
 			})
+
+			vim.lsp.config('html', {
+				capabilities = capabilities
+			})
+
+			vim.lsp.config('htmx', {
+				capabilities = capabilities
+			})
+
+			vim.lsp.config('tailwindcss', {
+				capabilities = capabilities,
+			})
+
+			vim.lsp.enable('rust_analyzer')
+			vim.lsp.enable('ts_ls')
+			vim.lsp.enable('lua_ls')
+			vim.lsp.enable('gopls')
+			vim.lsp.enable('jsonls')
+
+			vim.lsp.enable('html')
+			vim.lsp.enable('htmx')
+
+			vim.lsp.enable('tailwindcss')
 
 			vim.api.nvim_create_autocmd('LspAttach', {
 				callback = function(args)
@@ -63,7 +82,13 @@ return {
 					-- Usually not needed if server supports "textDocument/willSaveWaitUntil".
 
 					vim.keymap.set("n", "gd", vim.lsp.buf.definition,
-						{ noremap = true, silent = true, buffer = args.buf, desc = "Go To Definition" })
+						{
+							noremap = true,
+							silent = true,
+							buffer = args.buf,
+							desc =
+							"Go To Definition"
+						})
 
 					if client:supports_method('textDocument/formatting') then
 						vim.api.nvim_create_autocmd('BufWritePre', {
